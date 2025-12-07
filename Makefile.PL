@@ -242,8 +242,8 @@ use Config;
 sub cflags {
     my $self = shift;
 
-    my $default = $Config::Config{ccflags} // '';
-    my $user    = $self->{CCFLAGS}         // '';
+    my $default = defined $Config::Config{ccflags} ? $Config::Config{ccflags} : '';
+    my $user    = defined $self->{CCFLAGS}         ? $self->{CCFLAGS}         : '';
 
     # Merge defaults + user flags, dedupe tokens, keep order so user flags come last
     my %seen;
