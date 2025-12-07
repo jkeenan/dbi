@@ -237,6 +237,24 @@ WriteMakefile1 (
 
 package MY;
 
+use Config;
+
+sub cflags {
+    my $self = shift;
+
+    my $default = $Config::Config{ccflags} // '';
+    my $user    = $self->{CCFLAGS}         // '';
+
+    # Merge defaults + user flags, dedupe tokens, keep order so user flags come last
+    my %seen;
+    my @merged = grep { length && !$seen{$_}++ }
+                 split(/\s+/, "$default $user");
+
+    local $self->{CCFLAGS} = join ' ', @merged;
+
+    return $self->SUPER::cflags(@_);
+}
+
 sub postamble {
 warn <<EOT;
 
